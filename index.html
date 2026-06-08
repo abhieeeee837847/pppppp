@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Analisis Titik dan Jalan Rawan Kriminalitas</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+
+  <style>
+    :root {
+      --primary: #0D47A1;
+      --primary-dark: #0a3880;
+      --primary-light: #1565C0;
+      --secondary: #1976D2;
+      --accent-gold: #D4AF37;
+      --accent-gold-light: #E8C84A;
+      --white: #FFFFFF;
+      --light-gray: #F5F7FA;
+      --light-gray2: #EEF1F7;
+      --mid-gray: #90A4AE;
+      --dark-gray: #455A64;
+      --text-dark: #1A2332;
+      --text-body: #37474F;
+      --shadow-sm: 0 2px 12px rgba(13,71,161,0.07);
+      --shadow-md: 0 6px 32px rgba(13,71,161,0.12);
+      --shadow-lg: 0 16px 60px rgba(13,71,161,0.18);
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 24px;
+      --radius-xl: 32px;
+      --transition: all 0.35s cubic-bezier(0.22, 0.61, 0.36, 1);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Inter', 'Poppins', sans-serif; color: var(--text-body); background: var(--white); overflow-x: hidden; line-height: 1.7; }
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: #f0f0f0; }
+    ::-webkit-scrollbar-thumb { background: var(--secondary); border-radius: 4px; }
+
+    /* NAVBAR */
+    .navbar-custom { position: fixed; top: 0; left: 0; right: 0; z-index: 1000; background: rgba(255,255,255,0.0); backdrop-filter: blur(0px); transition: var(--transition); padding: 20px 0; }
+    .navbar-custom.scrolled { background: rgba(255,255,255,0.97); backdrop-filter: blur(24px); box-shadow: 0 2px 24px rgba(13,71,161,0.12); padding: 12px 0; }
+    .navbar-brand { font-family: 'Poppins', sans-serif; font-weight: 700; font-size: 1.15rem; letter-spacing: -0.3px; color: #fff !important; transition: var(--transition); display: flex; align-items: center; gap: 10px; }
+    .navbar-custom.scrolled .navbar-brand { color: var(--primary) !important; }
+    .navbar-brand .brand-icon { width: 36px; height: 36px; background: linear-gradient(135deg, var(--accent-gold), #b8960c); border-radius: 9px; display: flex; align-items: center; justify-content: center; font-size: 1rem; color: #fff; flex-shrink: 0; }
+    .nav-link-custom { font-size: 0.88rem; font-weight: 500; letter-spacing: 0.3px; color: rgba(255,255,255,0.88) !important; padding: 8px 14px !important; border-radius: 8px; transition: var(--transition); }
+    .navbar-custom.scrolled .nav-link-custom { color: var(--text-dark) !important; }
+    .nav-link-custom:hover, .nav-link-custom.active { color: var(--accent-gold) !important; background: rgba(212,175,55,0.10); }
+    .navbar-custom.scrolled .nav-link-custom:hover { background: var(--light-gray); }
+    .navbar-toggler { border: none !important; box-shadow: none !important; }
+    .navbar-toggler-icon { filter: brightness(0) invert(1); }
+    .navbar-custom.scrolled .navbar-toggler-icon { filter: none; }
+
+    /* HERO */
+    .hero { min-height: 100vh; background: linear-gradient(135deg, #0a2442 0%, #0D47A1 45%, #1565C0 75%, #0f3460 100%); position: relative; display: flex; align-items: center; overflow: hidden; }
+    .hero-pattern { position: absolute; inset: 0; background-image: radial-gradient(circle at 20% 30%, rgba(212,175,55,0.08) 0%, transparent 50%), radial-gradient(circle at 80% 70%, rgba(25,118,210,0.15) 0%, transparent 50%); pointer-events: none; }
+    .hero-grid { position: absolute; inset: 0; background-image: linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px); background-size: 60px 60px; pointer-events: none; }
+    .hero-nodes { position: absolute; inset: 0; pointer-events: none; }
+    .hero-node { position: absolute; border-radius: 50%; animation: nodePulse 4s ease-in-out infinite; }
+    .hero-node.n1 { width:12px;height:12px; background:rgba(212,175,55,0.7); top:18%;left:15%; }
+    .hero-node.n2 { width:8px;height:8px; background:rgba(255,255,255,0.5); top:35%;left:70%; animation-delay:1s; }
+    .hero-node.n3 { width:14px;height:14px; background:rgba(212,175,55,0.5); top:65%;left:25%; animation-delay:2s; }
+    .hero-node.n4 { width:6px;height:6px; background:rgba(255,255,255,0.4); top:75%;left:80%; animation-delay:0.5s; }
+    .hero-node.n5 { width:10px;height:10px; background:rgba(212,175,55,0.6); top:50%;left:90%; animation-delay:1.5s; }
+    .hero-node.n6 { width:8px;height:8px; background:rgba(255,255,255,0.3); top:25%;left:50%; animation-delay:2.5s; }
+    @keyframes nodePulse { 0%,100%{transform:scale(1);opacity:0.7;} 50%{transform:scale(1.6);opacity:1;} }
+    .hero-badge { display: inline-flex; align-items: center; gap: 8px; background: rgba(212,175,55,0.15); border: 1px solid rgba(212,175,55,0.4); color: var(--accent-gold-light); font-family: 'Poppins', sans-serif; font-size: 0.78rem; font-weight: 600; letter-spacing: 1.5px; text-transform: uppercase; padding: 8px 18px; border-radius: 100px; margin-bottom: 28px; animation: fadeInDown 0.8s ease both; }
+    .hero-title { font-family: 'Poppins', sans-serif; font-size: clamp(2.2rem, 5vw, 3.8rem); font-weight: 800; color: #fff; line-height: 1.15; letter-spacing: -1.5px; margin-bottom: 22px; animation: fadeInDown 0.9s 0.1s ease both; }
+    .hero-title span { color: var(--accent-gold); }
+    .hero-subtitle { font-size: 1.05rem; color: rgba(255,255,255,0.75); max-width: 580px; line-height: 1.75; margin-bottom: 40px; animation: fadeInDown 0.9s 0.2s ease both; }
+    .hero-buttons { display: flex; gap: 14px; flex-wrap: wrap; animation: fadeInDown 0.9s 0.35s ease both; }
+    .btn-hero-primary { background: var(--accent-gold); color: #1a1200; font-family: 'Poppins', sans-serif; font-weight: 600; font-size: 0.95rem; padding: 14px 32px; border-radius: 100px; border: none; text-decoration: none; transition: var(--transition); display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 4px 20px rgba(212,175,55,0.4); }
+    .btn-hero-primary:hover { background: var(--accent-gold-light); transform: translateY(-2px); box-shadow: 0 8px 30px rgba(212,175,55,0.55); color: #1a1200; }
+    .btn-hero-outline { background: transparent; color: #fff; font-family: 'Poppins', sans-serif; font-weight: 500; font-size: 0.95rem; padding: 13px 32px; border-radius: 100px; border: 1.5px solid rgba(255,255,255,0.45); text-decoration: none; transition: var(--transition); display: inline-flex; align-items: center; gap: 8px; }
+    .btn-hero-outline:hover { background: rgba(255,255,255,0.12); border-color: rgba(255,255,255,0.8); color: #fff; transform: translateY(-2px); }
+    .hero-illustration { position: relative; z-index: 2; animation: fadeInRight 1s 0.3s ease both; }
+    .hero-map-card { background: rgba(255,255,255,0.07); backdrop-filter: blur(16px); border: 1px solid rgba(255,255,255,0.15); border-radius: var(--radius-lg); padding: 28px; }
+    .hero-map-dots { display: grid; grid-template-columns: repeat(12,1fr); gap: 8px; margin-bottom: 20px; }
+    .hero-map-dot { width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,0.15); }
+    .hero-map-dot.active { background: var(--accent-gold); animation: dotBlink 2s infinite; }
+    .hero-map-dot.semi { background: rgba(255,99,71,0.7); }
+    @keyframes dotBlink { 0%,100%{opacity:1;} 50%{opacity:0.3;} }
+    .hero-stat-row { display: flex; gap: 12px; margin-top: 20px; }
+    .hero-stat { flex: 1; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.12); border-radius: var(--radius-sm); padding: 14px; text-align: center; }
+    .hero-stat-num { font-family: 'Poppins',sans-serif; font-size: 1.6rem; font-weight: 700; color: var(--accent-gold); line-height: 1; }
+    .hero-stat-label { font-size:0.72rem; color:rgba(255,255,255,0.55); margin-top:4px; }
+    .scroll-indicator { position: absolute; bottom: 36px; left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 8px; color: rgba(255,255,255,0.5); font-size: 0.75rem; letter-spacing: 1px; animation: fadeIn 1s 1s ease both; text-transform: uppercase; }
+    .scroll-arrow { width: 28px; height: 44px; border: 1.5px solid rgba(255,255,255,0.3); border-radius: 14px; display: flex; align-items: flex-start; justify-content: center; padding-top: 8px; }
+    .scroll-dot { width: 4px; height: 8px; background: rgba(255,255,255,0.6); border-radius: 2px; animation: scrollDot 2s ease-in-out infinite; }
+    @keyframes scrollDot { 0%{transform:translateY(0);opacity:1;} 100%{transform:translateY(14px);opacity:0;} }
+
+    /* SECTIONS */
+    section { position: relative; }
+    .section-label { font-family: 'Poppins', sans-serif; font-size: 0.78rem; font-weight: 600; letter-spacing: 2.5px; text-transform: uppercase; color: var(--secondary); margin-bottom: 12px; display: flex; align-items: center; gap: 10px; }
+    .section-title { font-family: 'Poppins', sans-serif; font-size: clamp(1.8rem, 3.5vw, 2.6rem); font-weight: 800; color: var(--text-dark); letter-spacing: -1px; line-height: 1.2; margin-bottom: 18px; }
+    .section-title span { color: var(--secondary); }
+    .section-desc { color: var(--dark-gray); font-size: 1.02rem; line-height: 1.8; max-width: 640px; }
+
+    /* LATAR BELAKANG */
+    .bg-section { background: var(--light-gray); padding: 100px 0; }
+    .bg-card { background: #fff; border-radius: var(--radius-lg); padding: 40px; box-shadow: var(--shadow-md); height: 100%; transition: var(--transition); }
+    .bg-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); }
+    .bg-illustration { background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 60%, #42A5F5 100%); border-radius: var(--radius-lg); padding: 40px; height: 100%; min-height: 400px; display: flex; flex-direction: column; justify-content: space-between; position: relative; overflow: hidden; }
+    .bg-illustration::before { content: ''; position: absolute; top: -40px; right: -40px; width: 220px; height: 220px; border-radius: 50%; border: 40px solid rgba(255,255,255,0.06); }
+    .bg-illustration::after { content: ''; position: absolute; bottom: -60px; left: -30px; width: 180px; height: 180px; border-radius: 50%; border: 30px solid rgba(255,255,255,0.04); }
+    .bg-ill-icon { font-size: 3.5rem; color: rgba(255,255,255,0.9); margin-bottom: 20px; }
+    .bg-ill-title { font-family: 'Poppins',sans-serif; font-size: 1.5rem; font-weight: 700; color: #fff; margin-bottom: 16px; }
+    .bg-ill-text { color: rgba(255,255,255,0.75); font-size: 0.93rem; line-height: 1.75; }
+    .bg-ill-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 24px; }
+    .bg-pill { background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.2); color: rgba(255,255,255,0.9); font-size: 0.78rem; font-weight: 500; padding: 5px 14px; border-radius: 100px; }
+    .para-text { color: var(--text-body); font-size: 0.98rem; line-height: 1.85; margin-bottom: 18px; }
+    .highlight-quote { border-left: 4px solid var(--accent-gold); background: linear-gradient(90deg, rgba(212,175,55,0.06), transparent); padding: 16px 20px; border-radius: 0 var(--radius-sm) var(--radius-sm) 0; margin: 24px 0; font-style: italic; color: var(--primary); font-weight: 500; }
+
+    /* TUJUAN */
+    .tujuan-section { background: #fff; padding: 100px 0; }
+    .tujuan-card { background: #fff; border: 1.5px solid var(--light-gray2); border-radius: var(--radius-lg); padding: 36px 28px; text-align: center; transition: var(--transition); height: 100%; position: relative; overflow: hidden; }
+    .tujuan-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px; background: linear-gradient(90deg, var(--primary), var(--accent-gold)); opacity: 0; transition: var(--transition); }
+    .tujuan-card:hover { transform: translateY(-8px); box-shadow: var(--shadow-lg); border-color: transparent; }
+    .tujuan-card:hover::before { opacity: 1; }
+    .tujuan-icon-wrap { width: 72px; height: 72px; margin: 0 auto 24px; border-radius: 20px; display: flex; align-items: center; justify-content: center; font-size: 2rem; transition: var(--transition); }
+    .tujuan-card:hover .tujuan-icon-wrap { transform: scale(1.1) rotate(-5deg); }
+    .icon-blue { background: rgba(13,71,161,0.08); color: var(--primary); }
+    .icon-orange { background: rgba(212,175,55,0.1); color: #B8860B; }
+    .icon-teal { background: rgba(0,137,123,0.08); color: #00897B; }
+    .icon-red { background: rgba(198,40,40,0.08); color: #C62828; }
+    .tujuan-card-title { font-family: 'Poppins',sans-serif; font-size: 1.05rem; font-weight: 700; color: var(--text-dark); margin-bottom: 12px; }
+    .tujuan-card-desc { font-size: 0.9rem; color: var(--dark-gray); line-height: 1.7; }
+    .tujuan-num { position: absolute; top: 20px; right: 20px; font-family: 'Poppins',sans-serif; font-size: 2.5rem; font-weight: 900; color: rgba(13,71,161,0.05); line-height: 1; transition: var(--transition); }
+
+    /* PETA */
+    .peta-section { background: var(--light-gray); padding: 80px 0; }
+    .stat-card { background: #fff; border-radius: var(--radius-md); padding: 24px 20px; box-shadow: var(--shadow-sm); text-align: center; border: 1px solid rgba(13,71,161,0.06); transition: var(--transition); position: relative; overflow: hidden; }
+    .stat-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); }
+    .stat-card::after { content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 3px; }
+    .stat-card.sc-blue::after { background: var(--primary); }
+    .stat-card.sc-gold::after { background: var(--accent-gold); }
+    .stat-card.sc-teal::after { background: #00897B; }
+    .stat-icon { font-size: 1.6rem; margin-bottom: 10px; display: block; }
+    .stat-num { font-family: 'Poppins',sans-serif; font-size: 2rem; font-weight: 800; color: var(--text-dark); line-height: 1; margin-bottom: 4px; }
+    .stat-label { font-size: 0.82rem; color: var(--dark-gray); font-weight: 500; }
+    .peta-container-outer { background: #fff; border-radius: var(--radius-xl); box-shadow: var(--shadow-lg); overflow: hidden; border: 1px solid rgba(13,71,161,0.08); }
+    .peta-header { background: linear-gradient(135deg, var(--primary), var(--primary-light)); padding: 18px 28px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+    .peta-header-title { font-family: 'Poppins',sans-serif; font-size: 0.95rem; font-weight: 600; color: #fff; display: flex; align-items: center; gap: 8px; }
+    .peta-header-title .dot { width:8px;height:8px;border-radius:50%;background:var(--accent-gold); }
+    .peta-controls { display: flex; gap: 8px; flex-wrap: wrap; }
+    .peta-badge { background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.2); color: rgba(255,255,255,0.9); font-size: 0.76rem; font-weight: 500; padding: 5px 12px; border-radius: 100px; cursor: default; }
+
+    /* TOP TOGGLE BAR */
+    .peta-toggle-bar {
+      display: flex; align-items: center; gap: 10px;
+      padding: 14px 20px;
+      background: #f8fafd;
+      border-bottom: 1px solid rgba(13,71,161,0.07);
+      flex-wrap: wrap;
+    }
+    .peta-toggle-label {
+      font-family: 'Poppins', sans-serif; font-size: 0.8rem; font-weight: 600;
+      color: var(--dark-gray); letter-spacing: 0.3px; margin-right: 4px;
+    }
+    .peta-toggle-btn {
+      display: inline-flex; align-items: center; gap: 7px;
+      font-family: 'Poppins', sans-serif; font-size: 0.82rem; font-weight: 600;
+      padding: 8px 18px; border-radius: 100px; border: 1.5px solid transparent;
+      cursor: pointer; transition: var(--transition);
+      background: #fff; color: var(--dark-gray);
+      border-color: rgba(13,71,161,0.15);
+    }
+    .peta-toggle-btn:hover { transform: translateY(-1px); box-shadow: 0 3px 12px rgba(13,71,161,0.12); }
+    /* Active states */
+    .peta-toggle-btn.aktif-titik  { background: var(--primary); color:#fff; border-color:var(--primary); box-shadow:0 4px 14px rgba(13,71,161,0.35); }
+    .peta-toggle-btn.aktif-jalan  { background: #9C7B0B; color:#fff; border-color:#9C7B0B; box-shadow:0 4px 14px rgba(156,123,11,0.35); }
+    .peta-toggle-btn.aktif-slider { background: #00897B; color:#fff; border-color:#00897B; box-shadow:0 4px 14px rgba(0,137,123,0.35); }
+    .peta-toggle-btn.aktif-split  { background: #6B21A8; color:#fff; border-color:#6B21A8; box-shadow:0 4px 14px rgba(107,33,168,0.35); }
+
+    .peta-toggle-dot { width:8px;height:8px;border-radius:50%; }
+    .dot-merah  { background:#E53935; }
+    .dot-kuning { background:var(--accent-gold); }
+    .dot-teal   { background:#00897B; }
+
+    /* MAP IFRAME WRAP — SUPPORTS ALL MODES */
+    .peta-iframe-wrap {
+      width: 100%; height: 700px;
+      overflow: hidden; display: block;
+      background: #e8edf5;
+      position: relative;   /* required for slider absolute children */
+    }
+
+    /* Mode single: one full iframe */
+    .peta-iframe-wrap.mode-single iframe {
+      width: 100%; height: 100%; border: none; display: block;
+    }
+
+    /* Mode split: two iframes side by side */
+    .peta-iframe-wrap.mode-split { display: flex; }
+    .peta-iframe-wrap.mode-split .split-panel { flex:1; position:relative; overflow:hidden; }
+    .peta-iframe-wrap.mode-split .split-panel iframe { width:100%;height:100%;border:none;display:block; }
+    .split-divider { width:4px; background:var(--accent-gold); flex-shrink:0; position:relative; display:flex; align-items:center; justify-content:center; }
+    .split-divider-icon { width:28px;height:28px; background:var(--accent-gold); border-radius:50%; display:flex;align-items:center;justify-content:center; color:#1a1200; font-size:0.7rem; font-weight:700; position:absolute; box-shadow:0 2px 8px rgba(0,0,0,0.2); z-index:10; pointer-events:none; }
+
+    /* Labels on map panels */
+    .split-label { position:absolute; top:10px; font-family:'Poppins',sans-serif; font-size:0.72rem; font-weight:700; padding:5px 14px; border-radius:100px; z-index:5; pointer-events:none; letter-spacing:0.5px; text-transform:uppercase; }
+    .split-label-kiri  { left:10px;  background:rgba(13,71,161,0.88);  color:#fff; }
+    .split-label-kanan { right:10px; background:rgba(184,134,11,0.88); color:#fff; }
+
+    /* BOTTOM DARK CONTROLS BAR */
+    .map-bottom-bar {
+      background: #17202f;
+      padding: 16px 24px;
+      display: flex; align-items: center; justify-content: center;
+      gap: 12px; flex-wrap: wrap;
+    }
+    .map-mode-btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-family: 'Poppins', sans-serif; font-size: 0.85rem; font-weight: 600;
+      padding: 10px 22px; border-radius: 100px;
+      border: 1.5px solid rgba(255,255,255,0.12);
+      cursor: pointer; transition: var(--transition);
+      background: rgba(255,255,255,0.06); color: rgba(255,255,255,0.65);
+    }
+    .map-mode-btn.aktif { background:var(--secondary); border-color:var(--secondary); color:#fff; box-shadow:0 4px 16px rgba(25,118,210,0.45); }
+    .map-mode-btn:hover:not(.aktif) { background:rgba(255,255,255,0.1); border-color:rgba(255,255,255,0.22); color:rgba(255,255,255,0.9); transform:translateY(-1px); }
+
+    /* LAYER INFO BAR (dark, two-column) */
+    .layer-info-bar {
+      display: grid; grid-template-columns: 1fr 1fr;
+      background: #0f1824;
+      border-top: 1px solid rgba(255,255,255,0.05);
+    }
+    .layer-info-cell {
+      padding: 15px 24px;
+      border-right: 1px solid rgba(255,255,255,0.06);
+    }
+    .layer-info-cell:last-child { border-right: none; }
+    .layer-info-cell strong {
+      display: block; font-family:'Poppins',sans-serif;
+      font-size: 0.82rem; font-weight: 700;
+      color: rgba(255,255,255,0.88); margin-bottom: 4px;
+    }
+    .layer-info-cell p { font-size:0.79rem; color:rgba(255,255,255,0.42); margin:0; line-height:1.55; }
+
+    /* ORIGINAL INFO PANEL (white, kept) */
+    .info-panel { background:#fff; border-top:1px solid rgba(13,71,161,0.07); padding:24px 28px; }
+    .info-panel-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:20px; }
+    @media (max-width:768px){ .info-panel-grid { grid-template-columns:1fr; } }
+    .info-item { display:flex; align-items:flex-start; gap:12px; }
+    .info-item-icon { width:36px;height:36px;border-radius:9px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:1rem; }
+    .info-item-icon.blue { background:rgba(13,71,161,0.08); color:var(--primary); }
+    .info-item-icon.gold { background:rgba(212,175,55,0.1); color:#B8860B; }
+    .info-item-icon.teal { background:rgba(0,137,123,0.08); color:#00897B; }
+    .info-item-title { font-size:0.85rem; font-weight:600; color:var(--text-dark); margin-bottom:2px; }
+    .info-item-text  { font-size:0.8rem;  color:var(--dark-gray); line-height:1.5; }
+
+    /* KESIMPULAN */
+    .kesimpulan-section { background: #fff; padding: 100px 0; }
+    .kesimpulan-card { background:var(--light-gray); border-radius:var(--radius-lg); padding:36px 32px; height:100%; border:1px solid rgba(13,71,161,0.06); transition:var(--transition); position:relative; overflow:hidden; }
+    .kesimpulan-card:hover { transform:translateY(-6px); box-shadow:var(--shadow-lg); background:#fff; }
+    .kesimpulan-card-header { display:flex; align-items:center; gap:16px; margin-bottom:24px; }
+    .kesimpulan-icon { width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:1.5rem; }
+    .ki-blue { background:rgba(13,71,161,0.1); color:var(--primary); }
+    .ki-gold { background:rgba(212,175,55,0.12); color:#B8860B; }
+    .ki-red  { background:rgba(198,40,40,0.08);  color:#C62828; }
+    .kesimpulan-card-title { font-family:'Poppins',sans-serif; font-size:1.15rem; font-weight:700; color:var(--text-dark); }
+    .kesimpulan-text { color:var(--text-body); font-size:0.93rem; line-height:1.8; margin-bottom:16px; }
+    .rekomendasi-list { list-style:none; padding:0; }
+    .rekomendasi-list li { display:flex; align-items:flex-start; gap:10px; font-size:0.9rem; color:var(--text-body); padding:8px 0; border-bottom:1px solid rgba(13,71,161,0.05); }
+    .rekomendasi-list li:last-child { border-bottom:none; }
+    .rekomendasi-list li .bi { color:var(--secondary); flex-shrink:0; margin-top:2px; }
+    .kesimpulan-card-accent { position:absolute; bottom:-30px; right:-20px; font-size:8rem; font-weight:900; color:rgba(13,71,161,0.03); font-family:'Poppins',sans-serif; line-height:1; pointer-events:none; }
+    .kesimpulan-banner { background:linear-gradient(135deg,var(--primary) 0%,var(--secondary) 60%,#1E88E5 100%); border-radius:var(--radius-lg); padding:50px 40px; text-align:center; position:relative; overflow:hidden; margin-top:60px; }
+    .kesimpulan-banner::before { content:''; position:absolute; inset:0; background:radial-gradient(circle at 70% 50%,rgba(212,175,55,0.1),transparent 60%); }
+    .kesimpulan-banner-title { font-family:'Poppins',sans-serif; font-size:1.6rem; font-weight:700; color:#fff; margin-bottom:12px; position:relative; }
+    .kesimpulan-banner-text { color:rgba(255,255,255,0.78); font-size:0.98rem; line-height:1.75; max-width:560px; margin:0 auto 28px; position:relative; }
+    .btn-banner { background:var(--accent-gold); color:#1a1200; font-family:'Poppins',sans-serif; font-weight:600; font-size:0.92rem; padding:12px 28px; border-radius:100px; border:none; text-decoration:none; transition:var(--transition); display:inline-flex; align-items:center; gap:8px; position:relative; }
+    .btn-banner:hover { background:var(--accent-gold-light); color:#1a1200; transform:translateY(-2px); }
+
+    /* FOOTER */
+    footer { background:linear-gradient(180deg,#0d1f3c 0%,#071228 100%); color:rgba(255,255,255,0.75); padding:70px 0 0; }
+    .footer-brand { font-family:'Poppins',sans-serif; font-size:1.15rem; font-weight:700; color:#fff; display:flex; align-items:center; gap:10px; margin-bottom:16px; }
+    .footer-brand-icon { width:36px;height:36px; background:linear-gradient(135deg,var(--accent-gold),#b8960c); border-radius:9px; display:flex; align-items:center; justify-content:center; color:#fff; font-size:1rem; }
+    .footer-desc { font-size:0.88rem; line-height:1.75; margin-bottom:24px; max-width:320px; }
+    .footer-social { display:flex; gap:10px; }
+    .footer-social a { width:36px;height:36px; background:rgba(255,255,255,0.07); border:1px solid rgba(255,255,255,0.1); border-radius:8px; display:flex; align-items:center; justify-content:center; color:rgba(255,255,255,0.65); text-decoration:none; font-size:1rem; transition:var(--transition); }
+    .footer-social a:hover { background:var(--accent-gold); border-color:var(--accent-gold); color:#1a1200; }
+    .footer-heading { font-family:'Poppins',sans-serif; font-size:0.82rem; font-weight:700; letter-spacing:1.8px; text-transform:uppercase; color:rgba(255,255,255,0.35); margin-bottom:20px; }
+    .footer-links { list-style:none; padding:0; }
+    .footer-links li { margin-bottom:10px; }
+    .footer-links a { color:rgba(255,255,255,0.6); text-decoration:none; font-size:0.9rem; transition:var(--transition); display:flex; align-items:center; gap:6px; }
+    .footer-links a:hover { color:var(--accent-gold); padding-left:4px; }
+    .footer-contact-item { display:flex; align-items:flex-start; gap:10px; margin-bottom:14px; }
+    .footer-contact-item .bi { color:var(--accent-gold); flex-shrink:0; margin-top:2px; }
+    .footer-contact-text { font-size:0.88rem; color:rgba(255,255,255,0.6); line-height:1.5; }
+    .footer-divider { border-top:1px solid rgba(255,255,255,0.07); margin-top:50px; padding:24px 0; }
+    .footer-bottom { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; }
+    .footer-copy { font-size:0.82rem; color:rgba(255,255,255,0.35); }
+    .footer-gold { color:var(--accent-gold); }
+
+    #back-to-top { position:fixed; bottom:32px; right:32px; width:46px; height:46px; background:var(--primary); color:#fff; border:none; border-radius:12px; cursor:pointer; z-index:999; display:flex; align-items:center; justify-content:center; font-size:1.2rem; box-shadow:0 4px 20px rgba(13,71,161,0.4); opacity:0; transform:translateY(16px); transition:var(--transition); pointer-events:none; }
+    #back-to-top.visible { opacity:1; transform:translateY(0); pointer-events:auto; }
+    #back-to-top:hover { background:var(--accent-gold); color:#1a1200; transform:translateY(-3px); }
+
+    .fade-up { opacity:0; transform:translateY(36px); transition:opacity 0.7s ease, transform 0.7s ease; }
+    .fade-up.visible { opacity:1; transform:translateY(0); }
+    .fade-up.delay-1 { transition-delay:0.1s; }
+    .fade-up.delay-2 { transition-delay:0.2s; }
+    .fade-up.delay-3 { transition-delay:0.3s; }
+    .fade-up.delay-4 { transition-delay:0.4s; }
+
+    @keyframes fadeInDown { from{opacity:0;transform:translateY(-24px);} to{opacity:1;transform:translateY(0);} }
+    @keyframes fadeInRight { from{opacity:0;transform:translateX(32px);} to{opacity:1;transform:translateX(0);} }
+    @keyframes fadeIn { from{opacity:0;} to{opacity:1;} }
+
+    @media (max-width:992px) {
+      .hero { min-height:auto; padding:140px 0 80px; }
+      .hero-illustration { margin-top:40px; }
+      .peta-iframe-wrap { height:500px; }
+    }
+    @media (max-width:576px) {
+      .hero-buttons { flex-direction:column; }
+      .btn-hero-primary,.btn-hero-outline { text-align:center; justify-content:center; }
+      .peta-iframe-wrap { height:380px; }
+      .info-panel { padding:20px; }
+      .peta-toggle-bar { gap:6px; }
+      .peta-toggle-btn { font-size:0.75rem; padding:6px 12px; }
+      .map-bottom-bar { gap:8px; padding:12px 16px; }
+      .map-mode-btn { font-size:0.78rem; padding:8px 14px; }
+      .layer-info-bar { grid-template-columns:1fr; }
+      .layer-info-cell { border-right:none; border-bottom:1px solid rgba(255,255,255,0.06); }
+      .layer-info-cell:last-child { border-bottom:none; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar-custom" id="navbar">
+  <div class="container">
+    <div class="d-flex align-items-center justify-content-between w-100">
+      <a class="navbar-brand" href="#">
+        <div class="brand-icon"><i class="bi bi-geo-alt-fill"></i></div>
+        GIS Analisis Titik dan Jalan Rawan Kriminalitas di ITS
+      </a>
+      <button class="navbar-toggler d-lg-none" type="button" id="navToggle" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <ul class="d-none d-lg-flex list-unstyled mb-0 align-items-center gap-1" id="navMenu">
+        <li><a href="#hero" class="nav-link-custom">Beranda</a></li>
+        <li><a href="#latar-belakang" class="nav-link-custom">Latar Belakang</a></li>
+        <li><a href="#tujuan" class="nav-link-custom">Metode</a></li>
+        <li><a href="#peta" class="nav-link-custom">Hasil</a></li>
+        <li><a href="#kesimpulan" class="nav-link-custom">Rekomendasi</a></li>
+      </ul>
+    </div>
+    <div class="d-lg-none mt-3 pb-2 d-none" id="mobileMenu">
+      <ul class="list-unstyled mb-0">
+        <li><a href="#hero" class="nav-link-custom d-block py-2">Beranda</a></li>
+        <li><a href="#latar-belakang" class="nav-link-custom d-block py-2">Latar Belakang</a></li>
+        <li><a href="#tujuan" class="nav-link-custom d-block py-2">Metode</a></li>
+        <li><a href="#peta" class="nav-link-custom d-block py-2">Hasil</a></li>
+        <li><a href="#kesimpulan" class="nav-link-custom d-block py-2">Rekomendasi</a></li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="hero">
+  <div class="hero-pattern"></div>
+  <div class="hero-grid"></div>
+  <div class="hero-nodes">
+    <div class="hero-node n1"></div><div class="hero-node n2"></div>
+    <div class="hero-node n3"></div><div class="hero-node n4"></div>
+    <div class="hero-node n5"></div><div class="hero-node n6"></div>
+  </div>
+  <div class="container" style="position:relative;z-index:2;">
+    <div class="row align-items-center gy-5">
+      <div class="col-lg-6">
+        <div class="hero-badge"><i class="bi bi-pin-map-fill"></i> Analisis Spasial Kriminalitas</div>
+        <h1 class="hero-title">Analisis Titik dan Jalan<br><span>Rawan Kriminalitas</span></h1>
+        <p class="hero-subtitle">Visualisasi spasial persebaran titik kriminalitas dan ruas jalan rawan sebagai pendukung pengambilan keputusan berbasis data dan informasi geografis.</p>
+        <div class="hero-buttons">
+          <a href="#peta" class="btn-hero-primary"><i class="bi bi-map-fill"></i> Lihat Peta</a>
+          <a href="#latar-belakang" class="btn-hero-outline"><i class="bi bi-book"></i> Pelajari Analisis</a>
+        </div>
+      </div>
+      <div class="col-lg-5 offset-lg-1">
+        <div class="hero-illustration">
+          <div class="hero-map-card">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+              <span style="font-family:'Poppins',sans-serif;font-size:0.78rem;font-weight:600;color:rgba(255,255,255,0.6);letter-spacing:1px;text-transform:uppercase;">Crime Map Visualization</span>
+            </div>
+            <div class="hero-map-dots">
+              <div class="hero-map-dot active"></div><div class="hero-map-dot"></div><div class="hero-map-dot semi"></div><div class="hero-map-dot"></div>
+              <div class="hero-map-dot"></div><div class="hero-map-dot active"></div><div class="hero-map-dot"></div><div class="hero-map-dot semi"></div>
+              <div class="hero-map-dot"></div><div class="hero-map-dot"></div><div class="hero-map-dot active"></div><div class="hero-map-dot"></div>
+              <div class="hero-map-dot semi"></div><div class="hero-map-dot"></div><div class="hero-map-dot"></div><div class="hero-map-dot active"></div>
+              <div class="hero-map-dot"></div><div class="hero-map-dot semi"></div><div class="hero-map-dot active"></div><div class="hero-map-dot"></div>
+              <div class="hero-map-dot"></div><div class="hero-map-dot"></div><div class="hero-map-dot"></div><div class="hero-map-dot semi"></div>
+            </div>
+            <svg viewBox="0 0 320 160" xmlns="http://www.w3.org/2000/svg" style="width:100%;border-radius:10px;background:rgba(0,0,0,0.2);">
+              <line x1="0" y1="40" x2="320" y2="40" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
+              <line x1="0" y1="80" x2="320" y2="80" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
+              <line x1="0" y1="120" x2="320" y2="120" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
+              <line x1="80" y1="0" x2="80" y2="160" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
+              <line x1="160" y1="0" x2="160" y2="160" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
+              <line x1="240" y1="0" x2="240" y2="160" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
+              <path d="M0,85 Q80,80 160,90 Q240,100 320,85" stroke="rgba(255,255,255,0.15)" stroke-width="3" fill="none"/>
+              <path d="M0,40 Q80,50 160,45 Q240,40 320,55" stroke="rgba(255,255,255,0.1)" stroke-width="2" fill="none"/>
+              <circle cx="65" cy="75" r="5" fill="#D4AF37" opacity="0.9"/>
+              <circle cx="145" cy="88" r="7" fill="#E53935" opacity="0.8"/>
+              <circle cx="195" cy="60" r="4" fill="#D4AF37" opacity="0.7"/>
+              <circle cx="260" cy="92" r="6" fill="#E53935" opacity="0.75"/>
+              <circle cx="115" cy="42" r="4" fill="#FF7043" opacity="0.8"/>
+              <circle cx="180" cy="115" r="5" fill="#D4AF37" opacity="0.6"/>
+              <circle cx="145" cy="88" r="22" fill="rgba(229,57,53,0.12)" stroke="rgba(229,57,53,0.25)" stroke-width="1"/>
+              <circle cx="65" cy="75" r="16" fill="rgba(212,175,55,0.1)" stroke="rgba(212,175,55,0.2)" stroke-width="1"/>
+            </svg>
+            <div class="hero-stat-row">
+              <div class="hero-stat"><div class="hero-stat-num">247</div><div class="hero-stat-label">Total Kasus</div></div>
+              <div class="hero-stat"><div class="hero-stat-num">51</div><div class="hero-stat-label">Titik Rawan</div></div>
+              <div class="hero-stat"><div class="hero-stat-num">14</div><div class="hero-stat-label">Jalan Rawan</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="scroll-indicator">
+    <div class="scroll-arrow"><div class="scroll-dot"></div></div>
+    <span>Scroll</span>
+  </div>
+</section>
+
+<!-- LATAR BELAKANG -->
+<section class="bg-section" id="latar-belakang">
+  <div class="container">
+    <div class="row gy-4 align-items-stretch">
+      <div class="col-lg-5 fade-up">
+        <div class="bg-illustration">
+          <div>
+            <div class="bg-ill-icon"><i class="bi bi-globe-asia-australia"></i></div>
+            <h3 class="bg-ill-title">Sistem Informasi Geografis</h3>
+            <p class="bg-ill-text">Pemanfaatan teknologi geospasial untuk mendukung keamanan wilayah melalui identifikasi dan visualisasi pola kriminalitas secara akurat dan terstruktur.</p>
+          </div>
+          <div>
+            <div class="bg-ill-pills">
+              <span class="bg-pill"><i class="bi bi-geo-alt"></i> Analisis Spasial</span>
+              <span class="bg-pill"><i class="bi bi-layers"></i> GIS</span>
+              <span class="bg-pill"><i class="bi bi-bar-chart"></i> Data Kriminalitas</span>
+              <span class="bg-pill"><i class="bi bi-shield-check"></i> Keamanan Wilayah</span>
+              <span class="bg-pill"><i class="bi bi-map"></i> Pemetaan</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-7 fade-up delay-2">
+        <div class="bg-card">
+          <div class="section-label">Latar Belakang</div>
+          <h2 class="section-title">Mengapa Analisis Spasial <span>Kriminalitas</span> Penting?</h2>
+          <p class="para-text">Lingkungan kampus Institut Teknologi Sepuluh Nopember (ITS) tidak hanya menjadi pusat kegiatan akademik, tetapi juga aktivitas non-akademik yang kerap berlangsung hingga sore dan malam hari.</p>
+          <p class="para-text">Kondisi kampus yang lebih sepi di luar jam perkuliahan berpotensi meningkatkan risiko tindak kriminalitas yang dapat mengancam kenyamanan  dan keselamatan civitas akademika.</p>
+          <p class="para-text">Untuk menjawab tantangan tersebut, dikembangkan sebuah WebGIS pemetaan titik dan ruas jalan rawan kriminalitas serta aman kriminalitas di lingkungan kampus ITS secara interaktif dan mudah diakses. </p>
+          <p class="para-text">Sehingga civitas akademik ITS  dapat memperoleh informasi spasial yang akurat guna meningkatkan kewaspadaan diri, sekaligus membantu pihak kampus dalam menyusun strategi pengawasan dan pengambilan keputusan berbasis data demi terciptanya lingkungan kampus yang lebih aman, nyaman, dan kondusif.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TUJUAN -->
+<section class="tujuan-section" id="tujuan">
+  <div class="container">
+    <div class="text-center mb-5 fade-up">
+      <h2 class="section-title">Metode <span>Analisis</span></h2>
+      <p class="section-desc mx-auto text-center">METODE</p>
+    </div>
+    <div class="row g-4">
+      <div class="col-sm-6 col-lg-3 fade-up delay-1">
+        <div class="tujuan-card"><div class="tujuan-num">01</div><div class="tujuan-icon-wrap icon-blue"><i class="bi bi-pin-map-fill"></i></div><h3 class="tujuan-card-title">METODE</h3><p class="tujuan-card-desc">METODE</p></div>
+      </div>
+      <div class="col-sm-6 col-lg-3 fade-up delay-2">
+        <div class="tujuan-card"><div class="tujuan-num">02</div><div class="tujuan-icon-wrap icon-orange"><i class="bi bi-signpost-split-fill"></i></div><h3 class="tujuan-card-title">METODE</h3><p class="tujuan-card-desc">METODE</p></div>
+      </div>
+      <div class="col-sm-6 col-lg-3 fade-up delay-3">
+        <div class="tujuan-card"><div class="tujuan-num">03</div><div class="tujuan-icon-wrap icon-teal"><i class="bi bi-bar-chart-line-fill"></i></div><h3 class="tujuan-card-title">METODE</h3><p class="tujuan-card-desc">METODE</p></div>
+      </div>
+      <div class="col-sm-6 col-lg-3 fade-up delay-4">
+        <div class="tujuan-card"><div class="tujuan-num">04</div><div class="tujuan-icon-wrap icon-red"><i class="bi bi-shield-check"></i></div><h3 class="tujuan-card-title">METODE</h3><p class="tujuan-card-desc">METODE</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PETA INTERAKTIF -->
+<section class="peta-section" id="peta">
+  <div class="container">
+    <div class="text-center mb-5 fade-up">
+      <h2 class="section-title">Peta <span>Persebaran Kriminalitas</span></h2>
+      <p class="section-desc mx-auto text-center">Konsentrasi titik rawan kriminalitas tersebar di berbagai lokasi mulai dari departemen vokasi, jalur gaza, hingga area fasilitas olahraga. Adapun titik rawan kriminalitas paling signifikan terlihat di sepanjang koridor Jalan Teknik Kimia. </p>
+      <p class="section-desc mx-auto text-center">Area sekitar Masjid Manarul Ilmi terpetakan sebagai zona paling aman kriminalitas dan Masjid Manarul Ilmi terindentifikasi menjadi titik aman utama. </p>
+    </div>
+
+    <div class="peta-container-outer fade-up">
+
+      <!-- Header biru atas -->
+      <div class="peta-header">
+        <div class="peta-header-title">
+          <div class="dot"></div>
+          Peta
+        </div>
+        <div class="peta-controls">
+          <span class="peta-badge"><i class="bi bi-circle-fill" style="color:#E53935;font-size:0.6rem;"></i> Titik Kriminalitas</span>
+          <span class="peta-badge"><i class="bi bi-dash-lg" style="color:#D4AF37;"></i> Jalan Rawan</span>
+        </div>
+      </div>
+
+      <!-- TOP TOGGLE BAR: 4 tombol -->
+      <div class="peta-toggle-bar">
+        <span class="peta-toggle-label">Tampilan:</span>
+        <button class="peta-toggle-btn" id="btn-titik" onclick="gantMode('titik')">
+          <span class="peta-toggle-dot dot-merah"></span> Titik 
+        </button>
+        <button class="peta-toggle-btn" id="btn-jalan" onclick="gantMode('jalan')">
+          <span class="peta-toggle-dot dot-kuning"></span> Jalan
+        </button>
+        <button class="peta-toggle-btn" id="btn-slider" onclick="gantMode('slider')">
+          <i class="bi bi-arrow-left-right"></i> Slider Geser
+        </button>
+      </div>
+
+      <!-- AREA PETA — diisi oleh JavaScript -->
+      <div class="peta-iframe-wrap mode-single" id="petaWrap"></div>
+
+      <!-- BOTTOM CONTROLS (dark, sesuai gambar) -->
+      <div class="map-bottom-bar">
+        <button class="map-mode-btn" id="mapbtn-slider" onclick="gantMode('slider')">&#8660; Slider geser</button>
+        <button class="map-mode-btn" id="mapbtn-toggle" onclick="toggleLayer()"></button>
+      </div>
+
+      <!-- LAYER INFO (dark, dua kolom) -->
+      <div class="layer-info-bar">
+        <div class="layer-info-cell">
+          <strong><span style="color:#E53935;">&#9679;</span> Layer A - Titik</strong>
+          <p>Titik merah = lokasi kejadian kriminal terpetakan</p>
+          <p>Titik biru = lokasi aman kriminalitas</p>
+        </div>
+        <div class="layer-info-cell">
+          <strong><span style="color:#D4AF37;">&#8212;</span> Layer B -Jalan</strong>
+          <p>merah = Jalan kejadian kriminal terpetakan</p>
+          <p>biru = Jalan aman kriminalitas</p>
+        </div>
+      </div>
+
+      <!-- INFO PANEL (putih, cara penggunaan) -->
+      <div class="info-panel">
+        <div class="info-panel-grid">
+          <div class="info-item">
+            <div class="info-item-icon blue"><i class="bi bi-mouse2"></i></div>
+            <div>
+              <div class="info-item-title">Cara Menggunakan Peta</div>
+              <div class="info-item-text">Pilih mode tampilan dengan tombol di atas. Pada mode Slider, seret garis tengah kiri-kanan untuk membandingkan kedua peta.</div>
+            </div>
+          </div>
+          <div class="info-item">
+            <div class="info-item-icon gold"><i class="bi bi-arrow-left-right"></i></div>
+            <div>
+              <div class="info-item-title">Mode Slider Geser</div>
+              <div class="info-item-text">Seret tombol &#8660; di tengah peta ke kiri atau kanan untuk melihat lapisan Titik atau Jalan.</div>
+            </div>
+          </div>
+          <div class="info-item">
+            <div class="info-item-icon teal"><i class="bi bi-palette2"></i></div>
+            <div>
+              <div class="info-item-title">Informasi Visualisasi</div>
+              <div class="info-item-text">Merah = Rawan Kriminalitas.</div>
+              <div class="info-item-text">Biru = Aman Kriminalitas.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /.peta-container-outer -->
+  </div>
+</section>
+
+<!-- KESIMPULAN -->
+<section class="kesimpulan-section" id="kesimpulan">
+  <div class="container">
+    <div class="text-center mb-5 fade-up">
+      <h2 class="section-title"><span>Rekomendasi</span></h2>
+    </div>
+      <div class="col-lg-4 fade-up delay-3">
+        <div class="kesimpulan-card">
+          <div class="kesimpulan-card-header"><div class="kesimpulan-icon ki-red"><i class="bi bi-clipboard2-check-fill"></i></div><h3 class="kesimpulan-card-title">Rekomendasi</h3></div>
+          <ul class="rekomendasi-list">
+            <li><i class="bi bi-check-circle-fill"></i><span>Peningkatan intensitas patroli keamanan di zona rawan yang teridentifikasi pada peta</span></li>
+            <li><i class="bi bi-check-circle-fill"></i><span>Penambahan kamera CCTV di titik-titik rawan dan persimpangan jalan strategis</span></li>
+            <li><i class="bi bi-check-circle-fill"></i><span>Peningkatan fasilitas penerangan jalan umum di ruas jalan rawan yang teridentifikasi</span></li>
+            <li><i class="bi bi-check-circle-fill"></i><span>Implementasi sistem monitoring berbasis GIS secara real-time dan berkelanjutan</span></li>
+            <li><i class="bi bi-check-circle-fill"></i><span>Evaluasi berkala dan pembaruan data spasial kriminalitas setiap semester</span></li>
+          </ul>
+          <div class="kesimpulan-card-accent">&#128737;</div>
+        </div>
+      </div>
+    </div>
+    <div class="kesimpulan-banner fade-up">
+      <h3 class="kesimpulan-banner-title">Akses Peta Interaktif Sekarang</h3>
+      <p class="kesimpulan-banner-text">Jelajahi data kriminalitas secara spasial dan interaktif. Gunakan peta untuk menganalisis pola persebaran dan mendukung pengambilan keputusan berbasis data.</p>
+      <a href="#peta" class="btn-banner"><i class="bi bi-map-fill"></i> Buka Peta Interaktif</a>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer id="kontak">
+  <div class="container">
+    <div class="row gy-4">
+      <div class="col-lg-4">
+        <div class="footer-brand"><div class="footer-brand-icon"><i class="bi bi-geo-alt-fill"></i></div>GIS Kriminalitas</div>
+        <p class="footer-desc">Platform visualisasi dan analisis spasial kriminalitas berbasis Sistem Informasi Geografis untuk mendukung pengambilan keputusan keamanan wilayah yang berbasis data.</p>
+        <div class="footer-social">
+          <a href="#" aria-label="Instagram"><i class="bi bi-instagram"></i></a>
+          <a href="#" aria-label="Twitter"><i class="bi bi-twitter-x"></i></a>
+          <a href="#" aria-label="LinkedIn"><i class="bi bi-linkedin"></i></a>
+          <a href="#" aria-label="YouTube"><i class="bi bi-youtube"></i></a>
+        </div>
+      </div>
+      <div class="col-sm-6 col-lg-2 offset-lg-1">
+        <div class="footer-heading">Navigasi</div>
+        <ul class="footer-links">
+          <li><a href="#hero"><i class="bi bi-chevron-right"></i>Beranda</a></li>
+          <li><a href="#latar-belakang"><i class="bi bi-chevron-right"></i>Latar Belakang</a></li>
+          <li><a href="#tujuan"><i class="bi bi-chevron-right"></i>Metode</a></li>
+          <li><a href="#peta"><i class="bi bi-chevron-right"></i>Hasil</a></li>
+          <li><a href="#kesimpulan"><i class="bi bi-chevron-right"></i>Rekomendasi</a></li>
+        </ul>
+      </div>
+      <div class="col-sm-6 col-lg-2">
+        <div class="footer-heading">Teknologi</div>
+        <ul class="footer-links">
+          <li><a href="#"><i class="bi bi-chevron-right"></i>QGIS</a></li>
+          <li><a href="#"><i class="bi bi-chevron-right"></i>QGIS2Web</a></li>
+          <li><a href="#"><i class="bi bi-chevron-right"></i>Leaflet.js</a></li>
+          <li><a href="#"><i class="bi bi-chevron-right"></i>GeoJSON</a></li>
+          <li><a href="#"><i class="bi bi-chevron-right"></i>OpenStreetMap</a></li>
+        </ul>
+      </div>
+      <div class="col-lg-3">
+        <div class="footer-heading">Kontak</div>
+        <div class="footer-contact-item"><i class="bi bi-building"></i><div class="footer-contact-text">Institut Teknologi Sepuluh Nopember</div></div>
+        <div class="footer-contact-item"><i class="bi bi-envelope-fill"></i><div class="footer-contact-text">penelitian@gis-kriminalitas.id</div></div>
+        <div class="footer-contact-item"><i class="bi bi-telephone-fill"></i><div class="footer-contact-text">+62 xxx-xxxx-xxxx</div></div>
+        <div class="footer-contact-item"><i class="bi bi-geo-alt-fill"></i><div class="footer-contact-text">Departemen Perencanaan Wilayah dan Kota</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="footer-divider">
+    <div class="container">
+      <div class="footer-bottom">
+        <div class="footer-copy">&copy; 2025 <span class="footer-gold">GIS Kriminalitas</span>. Analisis Titik dan Jalan Rawan Kriminalitas. Seluruh hak cipta dilindungi.</div>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<button id="back-to-top" aria-label="Kembali ke atas"><i class="bi bi-arrow-up"></i></button>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  /* =====================================================
+     NAVBAR
+  ===================================================== */
+  const navbar = document.getElementById('navbar');
+  const navLinks = document.querySelectorAll('.nav-link-custom');
+  const sections = document.querySelectorAll('section[id]');
+  window.addEventListener('scroll', () => {
+    navbar.classList.toggle('scrolled', window.scrollY > 60);
+    let current = '';
+    sections.forEach(sec => { if (window.scrollY >= sec.offsetTop - 100) current = sec.getAttribute('id'); });
+    navLinks.forEach(link => { link.classList.remove('active'); if (link.getAttribute('href') === '#' + current) link.classList.add('active'); });
+  });
+  const navToggle = document.getElementById('navToggle');
+  const mobileMenu = document.getElementById('mobileMenu');
+  navToggle.addEventListener('click', () => mobileMenu.classList.toggle('d-none'));
+  mobileMenu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => mobileMenu.classList.add('d-none')));
+
+  /* =====================================================
+     BACK TO TOP
+  ===================================================== */
+  const btnTop = document.getElementById('back-to-top');
+  window.addEventListener('scroll', () => btnTop.classList.toggle('visible', window.scrollY > 400));
+  btnTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+
+  /* =====================================================
+     SCROLL ANIMATION
+  ===================================================== */
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => { if (entry.isIntersecting) entry.target.classList.add('visible'); });
+  }, { threshold: 0.12 });
+  document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+
+  document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+    anchor.addEventListener('click', function(e) {
+      e.preventDefault();
+      const target = document.querySelector(this.getAttribute('href'));
+      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  });
+
+  /* =====================================================
+     PETA — STATE
+  ===================================================== */
+  let isSliderDragging = false;
+  let currentMode      = '';
+  let toggleLayerState = 'titik';   // last layer shown in toggle mode
+
+  /* =====================================================
+     RESET SEMUA TOMBOL
+  ===================================================== */
+  function resetAllBtns() {
+    ['btn-titik','btn-jalan','btn-slider','btn-split'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.className = 'peta-toggle-btn';
+    });
+    document.querySelectorAll('.map-mode-btn').forEach(b => b.classList.remove('aktif'));
+  }
+
+  /* =====================================================
+     GANT MODE PETA
+     mode: 'titik' | 'jalan' | 'slider' | 'split'
+  ===================================================== */
+  function gantMode(mode) {
+    if (currentMode === mode) return;
+    currentMode = mode;
+
+    const wrap = document.getElementById('petaWrap');
+    if (!wrap) return;
+    // Ambil lebar container SEBELUM innerHTML direset
+    const containerWidth = wrap.offsetWidth || 800;
+
+    resetAllBtns();
+
+    /* ---- MODE: Titik Kriminalitas saja ---- */
+    if (mode === 'titik') {
+      document.getElementById('btn-titik').classList.add('aktif-titik');
+      document.getElementById('mapbtn-toggle').classList.add('aktif');
+      wrap.className = 'peta-iframe-wrap mode-single';
+      wrap.innerHTML =
+        '<iframe src="peta/index.html"' +
+        ' style="width:100%;height:100%;border:none;display:block;"' +
+        ' allowfullscreen title="Peta Titik Kriminalitas"></iframe>';
+
+    /* ---- MODE: Jalan Rawan saja ---- */
+    } else if (mode === 'jalan') {
+      document.getElementById('btn-jalan').classList.add('aktif-jalan');
+      wrap.className = 'peta-iframe-wrap mode-single';
+      wrap.innerHTML =
+        '<iframe src="peta_jalan/index.html"' +
+        ' style="width:100%;height:100%;border:none;display:block;"' +
+        ' allowfullscreen title="Peta Jalan Rawan"></iframe>';
+
+    /* ---- MODE: Slider Geser ---- */
+    } else if (mode === 'slider') {
+      document.getElementById('btn-slider').classList.add('aktif-slider');
+      document.getElementById('mapbtn-slider').classList.add('aktif');
+      wrap.className = 'peta-iframe-wrap mode-single';
+
+      wrap.innerHTML =
+        /* Panel kanan: Jalan Rawan, penuh, di belakang */
+        '<div style="position:absolute;inset:0;z-index:1;overflow:hidden;">' +
+          '<iframe src="peta_jalan/index.html"' +
+          ' style="width:100%;height:100%;border:none;display:block;"' +
+          ' allowfullscreen title="Jalan "></iframe>' +
+          '<span class="split-label split-label-kanan">\u2014 Jalan </span>' +
+        '</div>' +
+
+        /* Panel kiri: Titik Kriminalitas, dipotong oleh lebar leftClip */
+        '<div id="leftClip"' +
+        ' style="position:absolute;left:0;top:0;width:50%;height:100%;overflow:hidden;z-index:2;">' +
+          '<iframe id="iframeLeft" src="peta/index.html"' +
+          ' style="position:absolute;left:0;top:0;width:' + containerWidth + 'px;height:100%;border:none;"' +
+          ' allowfullscreen title="Titik"></iframe>' +
+          '<span class="split-label split-label-kiri">\u25CF Titik</span>' +
+        '</div>' +
+
+        /* Handle slider */
+        '<div id="sliderHandle"' +
+        ' style="position:absolute;left:50%;top:0;transform:translateX(-50%);' +
+               'width:4px;height:100%;background:#D4AF37;cursor:ew-resize;' +
+               'z-index:20;user-select:none;-webkit-user-select:none;"' +
+        ' onmousedown="startSliderDrag(event)"' +
+        ' ontouchstart="startSliderDrag(event)">' +
+          '<div style="position:absolute;top:50%;left:50%;' +
+               'transform:translate(-50%,-50%);' +
+               'width:34px;height:34px;background:#D4AF37;border-radius:50%;' +
+               'display:flex;align-items:center;justify-content:center;' +
+               'font-size:0.85rem;font-weight:700;color:#1a1200;letter-spacing:0;' +
+               'box-shadow:0 2px 12px rgba(0,0,0,0.35);pointer-events:none;">' +
+            '\u21D4' +
+          '</div>' +
+        '</div>';
+
+    /* ---- MODE: Tampilkan Keduanya (berdampingan) ---- */
+    }
+  }
+
+  /* =====================================================
+     TOGGLE LAYER (bottom button "Klik ganti layer")
+     — bergantian antara titik dan jalan
+  ===================================================== */
+
+  /* =====================================================
+     SLIDER DRAG — mouse & touch
+  ===================================================== */
+  function startSliderDrag(e) {
+    isSliderDragging = true;
+    e.preventDefault();
+    e.stopPropagation();
+    /* Pasang overlay transparan agar iframe tidak mencuri event */
+    const wrap = document.getElementById('petaWrap');
+    if (wrap && !document.getElementById('sliderBlocker')) {
+      const blocker = document.createElement('div');
+      blocker.id = 'sliderBlocker';
+      blocker.style.cssText =
+        'position:absolute;inset:0;z-index:15;cursor:ew-resize;';
+      wrap.appendChild(blocker);
+    }
+  }
+
+  function doMoveSlider(clientX) {
+    if (!isSliderDragging) return;
+    const wrap = document.getElementById('petaWrap');
+    if (!wrap) return;
+    const rect = wrap.getBoundingClientRect();
+    const pos  = Math.max(5, Math.min(95,
+      ((clientX - rect.left) / rect.width) * 100));
+
+    const leftClip  = document.getElementById('leftClip');
+    const ifrLeft   = document.getElementById('iframeLeft');
+    const handle    = document.getElementById('sliderHandle');
+
+    if (leftClip) leftClip.style.width     = pos + '%';
+    if (ifrLeft)  ifrLeft.style.width      = rect.width + 'px';
+    if (handle)   handle.style.left        = pos + '%';
+  }
+
+  function stopSliderDrag() {
+    if (!isSliderDragging) return;
+    isSliderDragging = false;
+    const blocker = document.getElementById('sliderBlocker');
+    if (blocker) blocker.remove();
+  }
+
+  /* Global listeners */
+  document.addEventListener('mousemove', e => doMoveSlider(e.clientX));
+  document.addEventListener('mouseup',   stopSliderDrag);
+  document.addEventListener('touchmove', e => {
+    if (isSliderDragging && e.touches[0]) {
+      e.preventDefault();
+      doMoveSlider(e.touches[0].clientX);
+    }
+  }, { passive: false });
+  document.addEventListener('touchend', stopSliderDrag);
+
+  /* =====================================================
+     INIT — tampilkan mode slider saat halaman dibuka
+  ===================================================== */
+  gantMode('slider');
+</script>
+
+</body>
+</html>
